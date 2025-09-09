@@ -12,25 +12,25 @@ const DetailsHeader = ({ artistId, artistData, songData }) => (
           artistId ? artistData?.attributes?.artwork?.url
             .replace('{w}', '500')
             .replace('{h}', '500')
-            : songData?.images?.coverart
-}
+            : songData?.images?.coverart || songData?.attributes?.artwork?.url
+        }
         className="sm:w-48 w-28 sm:h-48 h-28 rounded-full object-cover border-2 shadow-xl shadow-black"
       />
 
       <div className="ml-5">
         <p className="font-bold sm:text-3xl text-xl text-white">
-          {artistId ? artistData?.attributes?.name : songData?.title}
+          {artistId ? artistData?.attributes?.name : songData?.attributes?.name || songData?.title}
         </p>
         {!artistId && (
-          <Link to={`/artists/${songData?.artists[0]?.adamid}`}>
-            <p className="text-base text-gray-400 mt-2">{songData?.subtitle}</p>
+          <Link to={`/artists/${songData?.artists?.[0]?.adamid || songData?.attributes?.artistId}`}>
+            <p className="text-base text-gray-400 mt-2">{songData?.attributes?.artistName || songData?.subtitle}</p>
           </Link>
         )}
 
         <p className="text-base text-gray-400 mt-2">
           {artistId
-            ? artistData?.attributes?.genreNames[0]
-            : songData?.genres?.primary}
+            ? artistData?.attributes?.genreNames?.[0]
+            : songData?.attributes?.genreNames?.[0] || songData?.genres?.primary}
         </p>
       </div>
     </div>

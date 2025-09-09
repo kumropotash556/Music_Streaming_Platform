@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { FaHeart } from 'react-icons/fa';
+import { IoMdClose } from 'react-icons/io';
 
 import { nextSong, prevSong, playPause } from '../../redux/features/playerSlice';
 import Controls from './Controls';
@@ -7,9 +9,11 @@ import Player from './Player';
 import Seekbar from './Seekbar';
 import Track from './Track';
 import VolumeBar from './VolumeBar';
+import SaveSongButton from '../SaveSongButton';
 
 const MusicPlayer = () => {
   const { activeSong, currentSongs, currentIndex, isActive, isPlaying } = useSelector((state) => state.player);
+  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
   const [duration, setDuration] = useState(0);
   const [seekTime, setSeekTime] = useState(0);
   const [appTime, setAppTime] = useState(0);
@@ -19,8 +23,8 @@ const MusicPlayer = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if (currentSongs.length) dispatch(playPause(true));
-  }, [currentIndex]);
+    if (currentSongs?.length) dispatch(playPause(true));
+  }, [currentIndex, currentSongs]);
 
   const handlePlayPause = () => {
     if (!isActive) return;
@@ -33,6 +37,8 @@ const MusicPlayer = () => {
   };
 
   const handleNextSong = () => {
+    if (!currentSongs?.length) return;
+    
     dispatch(playPause(false));
 
     if (!shuffle) {
@@ -43,6 +49,8 @@ const MusicPlayer = () => {
   };
 
   const handlePrevSong = () => {
+    if (!currentSongs?.length) return;
+
     if (currentIndex === 0) {
       dispatch(prevSong(currentSongs.length - 1));
     } else if (shuffle) {
@@ -51,6 +59,37 @@ const MusicPlayer = () => {
       dispatch(prevSong(currentIndex - 1));
     }
   };
+
+  const handleLike = async () => {
+    if (!isAuthenticated || !activeSong) return;
+    const token = localStorage.getItem('token');
+    try {
+      await fetch('http://localhost:5000/api/liked-songs', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          song_key: activeSong.key,
+          title: activeSong.title,
+          artist: activeSong.subtitle,
+          image_url: activeSong.images?.coverart,
+        }),
+      });
+      // Optionally show feedback here
+    } catch (error) {
+      console.error('Failed to like song:', error);
+    }
+  };
+
+  const handleClose = () => {
+    dispatch({ type: 'player/setActiveSong', payload: { song: {}, data: [], i: 0 } });
+  };
+
+  if (!currentSongs?.length) {
+    return null; // Don't render the player if there are no songs
+  }
 
   return (
     <div className="relative sm:px-12 px-8 w-full flex items-center justify-between">
@@ -67,6 +106,8 @@ const MusicPlayer = () => {
           handlePlayPause={handlePlayPause}
           handlePrevSong={handlePrevSong}
           handleNextSong={handleNextSong}
+          isAuthenticated={isAuthenticated}
+          handleLike={handleLike}
         />
         <Seekbar
           value={appTime}
@@ -88,6 +129,14 @@ const MusicPlayer = () => {
           onLoadedData={(event) => setDuration(event.target.duration)}
         />
       </div>
+      <SaveSongButton song={activeSong} />
+      <button
+        className="ml-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white text-2xl focus:outline-none"
+        onClick={handleClose}
+        title="Close player"
+      >
+        <IoMdClose />
+      </button>
       <VolumeBar value={volume} min="0" max="1" onChange={(event) => setVolume(event.target.value)} setVolume={setVolume} />
     </div>
   );

@@ -16,8 +16,6 @@ const SongDetails = () => {
 
   if (isFetchingSongDetails && isFetchinRelatedSongs) return <Loader title="Searching song details" />;
 
-  console.log(songData);
-
   if (error) return <Error />;
 
   const handlePauseClick = () => {
@@ -40,11 +38,11 @@ const SongDetails = () => {
         <h2 className="text-white text-3xl font-bold">Lyrics:</h2>
 
         <div className="mt-5">
-          {songData?.sections[1].type === 'LYRICS'
-            ? songData?.sections[1]?.text.map((line, i) => (
-              <p key={`lyrics-${line}-${i}`} className="text-gray-400 text-base my-1">{line}</p>
-            ))
-            : (
+          {songData?.hasLyrics ? (
+            <p className="text-gray-400 text-base my-1">
+              {songData?.attributes?.name} by {songData?.attributes?.artistName}
+            </p>
+          ) : (
               <p className="text-gray-400 text-base my-1">Sorry, No lyrics found!</p>
             )}
         </div>
@@ -58,7 +56,6 @@ const SongDetails = () => {
         handlePauseClick={handlePauseClick}
         handlePlayClick={handlePlayClick}
       />
-
     </div>
   );
 };

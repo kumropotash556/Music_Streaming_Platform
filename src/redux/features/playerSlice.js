@@ -15,6 +15,8 @@ const playerSlice = createSlice({
   reducers: {
     setActiveSong: (state, action) => {
       state.activeSong = action.payload.song;
+      state.isActive = true;
+      state.isPlaying = false;
 
       if (action.payload?.data?.tracks?.hits) {
         state.currentSongs = action.payload.data.tracks.hits;
@@ -25,12 +27,24 @@ const playerSlice = createSlice({
       }
 
       state.currentIndex = action.payload.i;
-      state.isActive = true;
     },
 
     nextSong: (state, action) => {
       if (state.currentSongs[action.payload]?.track) {
         state.activeSong = state.currentSongs[action.payload]?.track;
+      } else if (state.currentSongs[action.payload]?.attributes) {
+        state.activeSong = {
+          key: state.currentSongs[action.payload].id,
+          title: state.currentSongs[action.payload].attributes.name,
+          subtitle: state.currentSongs[action.payload].attributes.artistName,
+          images: {
+            coverart: state.currentSongs[action.payload].attributes.artwork.url,
+            background: state.currentSongs[action.payload].attributes.artwork.url
+          },
+          artists: [{
+            adamid: state.currentSongs[action.payload].id
+          }]
+        };
       } else {
         state.activeSong = state.currentSongs[action.payload];
       }
@@ -42,6 +56,19 @@ const playerSlice = createSlice({
     prevSong: (state, action) => {
       if (state.currentSongs[action.payload]?.track) {
         state.activeSong = state.currentSongs[action.payload]?.track;
+      } else if (state.currentSongs[action.payload]?.attributes) {
+        state.activeSong = {
+          key: state.currentSongs[action.payload].id,
+          title: state.currentSongs[action.payload].attributes.name,
+          subtitle: state.currentSongs[action.payload].attributes.artistName,
+          images: {
+            coverart: state.currentSongs[action.payload].attributes.artwork.url,
+            background: state.currentSongs[action.payload].attributes.artwork.url
+          },
+          artists: [{
+            adamid: state.currentSongs[action.payload].id
+          }]
+        };
       } else {
         state.activeSong = state.currentSongs[action.payload];
       }
@@ -57,9 +84,24 @@ const playerSlice = createSlice({
     selectGenreListId: (state, action) => {
       state.genreListId = action.payload;
     },
+
+    resetPlayer: (state) => {
+      state.currentSongs = [];
+      state.currentIndex = 0;
+      state.isActive = false;
+      state.isPlaying = false;
+      state.activeSong = {};
+    },
   },
 });
 
-export const { setActiveSong, nextSong, prevSong, playPause, selectGenreListId } = playerSlice.actions;
+export const { 
+  setActiveSong, 
+  nextSong, 
+  prevSong, 
+  playPause, 
+  selectGenreListId,
+  resetPlayer 
+} = playerSlice.actions;
 
 export default playerSlice.reducer;

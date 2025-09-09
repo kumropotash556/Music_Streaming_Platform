@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { FreeMode } from 'swiper';
+import { FreeMode } from 'swiper/modules';
 
 import PlayPause from './PlayPause';
 import { playPause, setActiveSong } from '../redux/features/playerSlice';
@@ -71,7 +71,7 @@ const TopPlay = () => {
           </Link>
         </div>
 
-        <div className="mt-4 flex flex-col gap-1">
+        <div className="mt-4 flex flex-col gap-1 overflow-y-auto max-h-[300px]">
           {topPlays?.map((song, i) => (
             <TopChartCard
               key={song.key}
@@ -94,27 +94,19 @@ const TopPlay = () => {
           </Link>
         </div>
 
-        <Swiper
-          slidesPerView="auto"
-          spaceBetween={15}
-          freeMode
-          centeredSlides
-          centeredSlidesBounds
-          modules={[FreeMode]}
-          className="mt-4"
-        >
+        <div className="flex flex-row gap-4 mt-4 overflow-x-auto max-w-full pb-2" style={{ maxWidth: '100%', minHeight: '120px' }}>
           {topPlays?.slice(0, 5).map((artist) => (
             <SwiperSlide
               key={artist?.key}
-              style={{ width: '25%', height: 'auto' }}
+              style={{ width: '120px', height: '120px' }}
               className="shadow-lg rounded-full animate-slideright"
             >
               <Link to={`/artists/${artist?.artists[0].adamid}`}>
-                <img src={artist?.images?.background} alt="Name" className="rounded-full w-full object-cover" />
+                <img src={artist?.images?.background} alt="Name" className="rounded-full w-full h-full object-cover" />
               </Link>
             </SwiperSlide>
           ))}
-        </Swiper>
+        </div>
       </div>
     </div>
   );
